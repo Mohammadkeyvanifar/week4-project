@@ -29,9 +29,10 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import com.mse.expensesplit.data.Expense
+import com.mse.expensesplit.data.ExpenseValidationErrors
+import com.mse.expensesplit.data.ExpenseValidator
 import com.mse.expensesplit.data.Group
 import com.mse.expensesplit.data.GroupStore
-import com.mse.expensesplit.data.Member
 import com.mse.expensesplit.data.SettlementCalculator
 import com.mse.expensesplit.ui.components.NumberInput
 import com.mse.expensesplit.ui.components.PrimaryButton
@@ -40,45 +41,6 @@ import com.mse.expensesplit.ui.components.SelectInput
 import com.mse.expensesplit.ui.components.TextInput
 import com.mse.expensesplit.ui.theme.Dimens
 import java.util.Locale
-
-/**
- * Field errors of the expense form. A null field means that field is valid.
- */
-data class ExpenseFormErrors(
-    val title: String? = null,
-    val amount: String? = null,
-    val payer: String? = null,
-    val participants: String? = null
-) {
-    val isValid: Boolean
-        get() = title == null && amount == null && payer == null && participants == null
-}
-
-/**
- * Week 3 validation rules: a title, a positive whole-toman amount that fits
- * in a Long, a payer from the group, and at least one participant from the group.
- */
-fun validateExpenseForm(
-    title: String,
-    amountText: String,
-    payerId: String?,
-    participantIds: Set<String>,
-    members: List<Member>
-): ExpenseFormErrors {
-    val memberIds = members.map { it.id }.toSet()
-    val amount = amountText.toLongOrNull()
-    return ExpenseFormErrors(
-        title = if (title.isBlank()) "Enter a title." else null,
-        amount = when {
-            amountText.isBlank() -> "Enter an amount."
-            amount == null -> "Enter a whole number of tomans."
-            amount <= 0 -> "The amount must be more than zero."
-            else -> null
-        },
-        payer = if (payerId == null || payerId !in memberIds) "Choose who paid." else null,
-        participants = if (participantIds.none { it in memberIds }) "Choose at least one participant." else null
-    )
-}
 
 /**
  * One open group: its members, the Add Expense form, and the receipt with
@@ -172,7 +134,7 @@ private fun ExpenseForm(group: Group) {
     var amountText by rememberSaveable(group.id) { mutableStateOf("") }
     var payerId by rememberSaveable(group.id) { mutableStateOf<String?>(null) }
     var participantIds by remember(group.id) { mutableStateOf(setOf<String>()) }
-    var errors by remember(group.id) { mutableStateOf(ExpenseFormErrors()) }
+    var errors by remember(group.id) { mutableStateOf(ExpenseValidationErrors()) }
 
     Text("Add expense", style = MaterialTheme.typography.titleMedium)
     TextInput(
@@ -231,7 +193,13 @@ private fun ExpenseForm(group: Group) {
     PrimaryButton(
         text = "Save expense",
         onClick = {
-            val result = validateExpenseForm(title, amountText, payerId, participantIds, group.members)
+            val result = ExpenseValidator.validate(
+                title = title,
+                amountText = amountText,
+                payerId = payerId,
+                participantIds = participantIds.toList(),
+                members = group.members
+            )
             errors = result
             if (result.isValid) {
                 GroupStore.addExpense(

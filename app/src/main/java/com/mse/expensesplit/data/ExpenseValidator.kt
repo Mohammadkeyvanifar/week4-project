@@ -18,11 +18,19 @@ object ExpenseValidator {
         participantIds: List<String>,
         members: List<Member>
     ): ExpenseValidationErrors {
-        val amount = amountText.trim().toLongOrNull()
-        val amountError = if (amount == null || amount <= 0L) "Enter a positive whole-toman amount" else null
         val memberIds = members.map { it.id }.toSet()
-        val participantsError =
-            if (participantIds.none { it in memberIds }) "Select at least one participant" else null
-        return ExpenseValidationErrors(amount = amountError, participants = participantsError)
+        val amount = amountText.trim().toLongOrNull()
+        val amountError = when {
+            amountText.isBlank() -> "Enter an amount."
+            amount == null -> "Enter a whole number of tomans."
+            amount <= 0L -> "The amount must be more than zero."
+            else -> null
+        }
+        return ExpenseValidationErrors(
+            title = if (title.isBlank()) "Enter a title." else null,
+            amount = amountError,
+            payer = if (payerId == null || payerId !in memberIds) "Choose who paid." else null,
+            participants = if (participantIds.none { it in memberIds }) "Choose at least one participant." else null
+        )
     }
 }
