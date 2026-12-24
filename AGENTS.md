@@ -35,3 +35,8 @@ The demo video is required. Have your coding agent run the end-to-end check on a
 Fork the [starter repository](https://github.com/AmirhosseinAghighi/week3-project) on GitHub. Keep your fork public and push your finished code and `AGENTS.md` to it.
 
 Submit `Week3_{STUDENT_NUMBER}.zip` with `transcript.md` (the Markdown export of your OpenCode conversations for this exercise), `repo.txt` (the URL of your public fork), `app-debug.apk`, and `demo.mp4`. In each relevant OpenCode terminal session, run `/export`, choose Markdown, and save the result. If you used multiple sessions, combine their exports in order in `transcript.md`.
+## Test protection rules (Week 4)
+
+- Do not modify, delete or `@Ignore` any file under `src/test` or `src/androidTest` unless I explicitly ask.
+- Never weaken an assertion.
+- After a code change, run `./gradlew :app:testDebugUnitTest` and report the real output.
