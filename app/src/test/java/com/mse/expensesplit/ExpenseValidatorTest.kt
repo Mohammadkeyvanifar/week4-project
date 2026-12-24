@@ -23,4 +23,16 @@ class ExpenseValidatorTest {
         )
         assertNotNull(errors.amount)
     }
+
+    @Test
+    fun validate_emptyParticipants_returnsParticipantsError() {
+        val errors = ExpenseValidator.validate(
+            title = "Taxi",
+            amountText = "90000",
+            payerId = sara.id,
+            participantIds = emptyList(),
+            members = members
+        )
+        assertNotNull(errors.participants)
+    }
 }
