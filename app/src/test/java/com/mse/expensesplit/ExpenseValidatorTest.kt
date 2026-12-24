@@ -3,6 +3,7 @@ package com.mse.expensesplit
 import com.mse.expensesplit.data.ExpenseValidator
 import com.mse.expensesplit.data.Member
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ExpenseValidatorTest {
@@ -34,5 +35,41 @@ class ExpenseValidatorTest {
             members = members
         )
         assertNotNull(errors.participants)
+    }
+
+    @Test
+    fun validate_blankTitle_returnsTitleError() {
+        val errors = ExpenseValidator.validate(
+            title = "   ",
+            amountText = "90000",
+            payerId = sara.id,
+            participantIds = listOf(ali.id, nima.id),
+            members = members
+        )
+        assertNotNull(errors.title)
+    }
+
+    @Test
+    fun validate_missingPayer_returnsPayerError() {
+        val errors = ExpenseValidator.validate(
+            title = "Taxi",
+            amountText = "90000",
+            payerId = null,
+            participantIds = listOf(ali.id, nima.id),
+            members = members
+        )
+        assertNotNull(errors.payer)
+    }
+
+    @Test
+    fun validate_validExpense_isValid() {
+        val errors = ExpenseValidator.validate(
+            title = "Taxi",
+            amountText = "90000",
+            payerId = sara.id,
+            participantIds = listOf(sara.id, ali.id, nima.id),
+            members = members
+        )
+        assertTrue(errors.isValid)
     }
 }
