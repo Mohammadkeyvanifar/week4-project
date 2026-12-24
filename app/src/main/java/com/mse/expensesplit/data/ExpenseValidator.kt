@@ -20,6 +20,9 @@ object ExpenseValidator {
     ): ExpenseValidationErrors {
         val amount = amountText.trim().toLongOrNull()
         val amountError = if (amount == null || amount <= 0L) "Enter a positive whole-toman amount" else null
-        return ExpenseValidationErrors(amount = amountError)
+        val memberIds = members.map { it.id }.toSet()
+        val participantsError =
+            if (participantIds.none { it in memberIds }) "Select at least one participant" else null
+        return ExpenseValidationErrors(amount = amountError, participants = participantsError)
     }
 }
